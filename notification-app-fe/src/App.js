@@ -3,8 +3,7 @@ import {
   Container, Typography, Box, Card, CardContent, Grid, 
   Chip, List, Button, createTheme, ThemeProvider, CssBaseline 
 } from '@mui/material';
-import { logEvent } from './logger';
-
+import { Log } from './logger';
 
 const blackAndWhiteTheme = createTheme({
   palette: {
@@ -23,15 +22,14 @@ const blackAndWhiteTheme = createTheme({
     divider: '#333333',
   },
   typography: {
-    fontFamily: '"Courier New", Courier, monospace', // Minimalist, clean look for technical tests
+    fontFamily: '"Courier New", Courier, monospace',
   },
 });
 
 const App = () => {
-  
   const [notifications, setNotifications] = useState([
-    { id: 1, title: 'Placement drive update', message: 'Final round results have been published', type: 'Placement' },
-    { id: 2, title: 'Annual Cultural Festival', message: 'Registration for events is closing today', type: 'Events' }
+    { id: 1, title: 'Placement Drive Update', message: 'First round results have been released', type: 'Placement' },
+    { id: 2, title: 'Maintenance Notice', message: 'Server downtime scheduled for midnight', type: 'System' }
   ]);
   const [viewedIds, setViewedIds] = useState(new Set());
   const [loading, setLoading] = useState(false);
@@ -43,18 +41,22 @@ const App = () => {
         const data = await response.json();
         setNotifications(data);
         setLoading(false);
-        logEvent('INFO', 'Successfully fetched notifications from API', 'App');
+        Log('frontend', 'info', 'component', 'Successfully fetched notifications from API');
       } catch (error) {
         setLoading(false);
-        logEvent('ERROR', 'Failed fetching notifications', 'App');
+        Log('frontend', 'error', 'api', 'Failed fetching notifications from API');
       }
     };
     fetchNotifications();
   }, []);
 
   const handleMarkAsRead = (id) => {
-    setViewedIds(prev => new Set(prev).add(id));
-    logEvent('INFO', `Marked notification ${id} as read`, 'App');
+    setViewedIds(prev => {
+      const newSet = new Set(prev);
+      newSet.add(id);
+      return newSet;
+    });
+    Log('frontend', 'info', 'state', `Marked notification ${id} as read`);
   };
 
   const unreadNotifications = notifications.filter(n => !viewedIds.has(n.id));
@@ -69,7 +71,7 @@ const App = () => {
         </Typography>
 
         <Grid container spacing={4} sx={{ mt: 2 }}>
-          {/* Unread / Priority Updates */}
+          {/* Priority / Unread Section */}
           <Grid item xs={12} md={6}>
             <Typography variant="h6" gutterBottom sx={{ color: '#fff' }}>
               Priority & Unread Updates
@@ -113,7 +115,7 @@ const App = () => {
             </List>
           </Grid>
 
-          {/* Viewed Notifications */}
+          {/* Viewed Notifications Section */}
           <Grid item xs={12} md={6}>
             <Typography variant="h6" gutterBottom sx={{ color: '#a0a0a0' }}>
               Already Viewed
